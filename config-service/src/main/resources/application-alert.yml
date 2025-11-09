@@ -1,0 +1,37 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: alert-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/safety-alert
+      database: safety-alert
+  cloud:
+    config:
+      discovery:
+        enabled: true
+        service-id: config-service
+  eureka:
+    client:
+      service-url:
+        defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.safetyalert: DEBUG
+
+alert:
+  max-archive-days: 30
+  notifications:
+    enabled: true

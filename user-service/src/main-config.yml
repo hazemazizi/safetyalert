@@ -1,0 +1,167 @@
+server:
+  port: 8080
+  globalPrefix: /api
+  cors:
+    allowedOrigins:
+      - http://localhost:3000
+      - http://localhost:3001
+      - http://localhost:8080
+    credentials: true
+    methods: [GET, POST, PUT, DELETE, PATCH, OPTIONS]
+
+database:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017}
+    dbName: ${MONGODB_DB_NAME:safety_alert_users}
+    options:
+      retryAttempts: 3
+      retryDelay: 1000
+      useUnifiedTopology: true
+  postgres:
+    host: ${POSTGRES_HOST:localhost}
+    port: ${POSTGRES_PORT:5432}
+    username: ${POSTGRES_USERNAME:postgres}
+    password: ${POSTGRES_PASSWORD:password}
+    database: ${POSTGRES_DB_NAME:safety_alert_audit}
+    synchronize: ${NODE_ENV:development} != 'production'
+    logging: ${NODE_ENV:development} == 'development'
+    ssl: ${NODE_ENV:production} == 'true'
+
+auth:
+  jwt:
+    secret: ${JWT_SECRET:your-super-secret-jwt-key-change-in-production-minimum-32-characters}
+    expiresIn: ${JWT_EXPIRES_IN:24h}
+  bcrypt:
+    saltRounds: ${BCRYPT_SALT_ROUNDS:12}
+  session:
+    secret: ${SESSION_SECRET:your-session-secret-change-in-production}
+    maxAge: ${SESSION_MAX_AGE:86400000}
+
+security:
+  password:
+    minLength: ${PASSWORD_MIN_LENGTH:8}
+    requireUppercase: ${PASSWORD_REQUIRE_UPPERCASE:true}
+    requireLowercase: ${PASSWORD_REQUIRE_LOWERCASE:true}
+    requireNumbers: ${PASSWORD_REQUIRE_NUMBERS:true}
+    requireSymbols: ${PASSWORD_REQUIRE_SYMBOLS:true}
+  account:
+    maxLoginAttempts: ${MAX_LOGIN_ATTEMPTS:5}
+    lockoutTime: ${LOCKOUT_TIME:900000}
+
+eureka:
+  client:
+    serviceUrls:
+      default: 
+        - ${EUREKA_URL:http://localhost:8761/eureka}
+    servicePath: /eureka/apps
+    maxRetries: 3
+    requestRetryDelay: 1000
+    filterUpInstances: true
+    preferSameZone: true
+    region: ${AWS_REGION:us-east-1}
+    availabilityZones:
+      us-east-1:
+        - us-east-1a
+        - us-east-1b
+        - us-east-1c
+  instance:
+    appName: ${SERVICE_NAME:user-service}
+    instanceId: ${SERVICE_INSTANCE_ID:user-service-instance-1}
+    port:
+      '$': ${PORT:8080}
+      '@enabled': true
+    vipAddress: ${SERVICE_NAME:user-service}
+    dataCenterInfo:
+      '@class': com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo
+      name: MyOwn
+    lease:
+      renewalIntervalInSecs: 30
+      durationInSecs: 90
+    metadata:
+      version: ${SERVICE_VERSION:1.0.0}
+      environment: ${NODE_ENV:development}
+      zone: ${AWS_AVAILABILITY_ZONE:us-east-1a}
+
+throttling:
+  ttl: ${THROTTLING_TTL:60000}
+  limit: ${THROTTLING_LIMIT:100}
+
+email:
+  service:
+    host: ${EMAIL_SERVICE_HOST:localhost}
+    port: ${EMAIL_SERVICE_PORT:587}
+    secure: false
+    auth:
+      user: ${EMAIL_SERVICE_USER:your-email@service.com}
+      pass: ${EMAIL_SERVICE_PASSWORD:your-email-password}
+  from: ${EMAIL_FROM_ADDRESS:noreply@safetyalert.com}
+
+sms:
+  service:
+    apiKey: ${SMS_SERVICE_API_KEY:your-sms-api-key}
+    url: ${SMS_SERVICE_URL:https://api.sms-provider.com}
+
+push:
+  notification:
+    service:
+      url: ${PUSH_NOTIFICATION_SERVICE_URL:https://fcm.googleapis.com/fcm/send}
+      serverKey: ${PUSH_NOTIFICATION_SERVER_KEY:your-push-notification-server-key}
+
+monitoring:
+  prometheus:
+    metrics:
+      enabled: ${PROMETHEUS_METRICS_ENABLED:true}
+      port: ${PROMETHEUS_METRICS_PORT:9090}
+
+file:
+  upload:
+    maxSize: ${MAX_FILE_SIZE:10485760}
+    allowedTypes:
+      - jpg
+      - jpeg
+      - png
+      - gif
+      - pdf
+    path: ${UPLOAD_PATH:./uploads}
+
+data:
+  retention:
+    auditLog: ${AUDIT_LOG_RETENTION_DAYS:365}
+    userData: ${USER_DATA_RETENTION_DAYS:2555}
+
+features:
+  registration: ${ENABLE_REGISTRATION:true}
+  emailVerification: ${ENABLE_EMAIL_VERIFICATION:true}
+  phoneVerification: ${ENABLE_PHONE_VERIFICATION:true}
+  twoFactorAuth: ${ENABLE_TWO_FACTOR_AUTH:true}
+  bulkOperations: ${ENABLE_BULK_OPERATIONS:true}
+
+logging:
+  level: ${LOG_LEVEL:debug}
+  format: ${LOG_FORMAT:combined}
+
+health:
+  check:
+    timeout: ${HEALTH_CHECK_TIMEOUT:5000}
+    retries: ${HEALTH_CHECK_RETRIES:3}
+
+# Development-specific configuration
+---
+# Development profile
+spring:
+  profiles:
+    active: development
+
+NODE_ENV: development
+
+---
+# Production profile
+spring:
+  profiles:
+    active: production
+
+NODE_ENV: production
+MONGODB_URI: ${MONGODB_PROD_URI}
+POSTGRES_PASSWORD: ${POSTGRES_PROD_PASSWORD}
+JWT_SECRET: ${JWT_PROD_SECRET}
+SESSION_SECRET: ${SESSION_PROD_SECRET}

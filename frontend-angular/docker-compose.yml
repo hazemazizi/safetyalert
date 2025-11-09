@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  frontend-angular:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: safety-alert-frontend-angular
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`localhost`) && PathPrefix(`/`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - frontend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Development service (for local development)
+  frontend-angular-dev:
+    build: 
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: safety-alert-frontend-angular-dev
+    ports:
+      - "4200:4200"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - frontend
+    profiles:
+      - development
+    command: npm run start
+
+networks:
+  frontend:
+    driver: bridge

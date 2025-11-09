@@ -1,0 +1,38 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: analytics-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/safety-analytics
+      database: safety-analytics
+  cloud:
+    config:
+      discovery:
+        enabled: true
+        service-id: config-service
+  eureka:
+    client:
+      service-url:
+        defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.safetyalert: DEBUG
+
+analytics:
+  trend:
+    days-window: 7
+  aggregation:
+    interval: 3600  # 1 hour in seconds

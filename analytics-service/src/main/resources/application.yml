@@ -1,0 +1,283 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: analytics-service
+  
+  # MongoDB Configuration
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/safety_alert_analytics}
+      database: safety_alert_analytics
+      authentication-database: ${MONGODB_AUTH_DB:admin}
+      
+  # Profile Configuration
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  
+  # Cloud Configuration
+  cloud:
+    config:
+      uri: ${CONFIG_SERVER_URI:http://config-service:8888}
+      fail-fast: true
+      retry-attempts: 3
+      retry-delay: 5s
+  
+  # Security Configuration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080}
+  
+  # Jackson Configuration
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+    time-zone: UTC
+    default-property-inclusion: NON_NULL
+
+# Eureka Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://discovery-service:8761/eureka}
+    registry-fetch-interval-seconds: 30
+    healthcheck:
+      enabled: true
+  instance:
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    prefer-ip-address: false
+    hostname: ${HOSTNAME:analytics-service}
+    status-page-url: ${STATUS_PAGE_URL:http://localhost:8082/actuator/info}
+    health-check-url: ${HEALTH_CHECK_URL:http://localhost:8082/actuator/health}
+
+# Feign Client Configuration
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 5000
+        read-timeout: 30000
+        logger-level: basic
+  compression:
+    request:
+      enabled: true
+      mime-types: text/xml,application/xml,application/json
+      min-request-size: 2048
+    response:
+      enabled: true
+
+# Management Endpoints Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,flyway
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+    metrics:
+      enabled: true
+  info:
+    env:
+      enabled: true
+    git:
+      mode: full
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    com.safetyalert.analytics: ${LOG_LEVEL:INFO}
+    org.springframework.web: ${LOG_LEVEL:INFO}
+    org.springframework.security: ${LOG_LEVEL:INFO}
+    com.netflix.discovery: ${LOG_LEVEL:WARN}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ${LOG_FILE:logs/analytics-service.log}
+    max-size: 100MB
+    max-history: 30
+
+# Analytics Service Specific Configuration
+analytics:
+  # Data Aggregation Settings
+  data-aggregation:
+    batch-size: 1000
+    retry-attempts: 3
+    retry-delay: 2s
+    timeout: 30s
+    
+  # Real-time Processing Settings
+  real-time:
+    enabled: true
+    update-interval: 30s
+    max-cache-size: 10000
+    cache-expiry: 300s
+    
+  # Trend Analysis Settings
+  trend-analysis:
+    min-data-points: 10
+    confidence-threshold: 0.7
+    pattern-recognition:
+      enabled: true
+      algorithms:
+        - LINEAR_REGRESSION
+        - SEASONAL_DECOMPOSITION
+        - MOVING_AVERAGE
+    anomaly-detection:
+      enabled: true
+      methods:
+        - STATISTICAL
+        - MACHINE_LEARNING
+      threshold-factor: 2.0
+    
+  # Report Generation Settings
+  reporting:
+    default-format: JSON
+    max-report-age: 30d
+    retention-period: 90d
+    cache-reports: true
+    cache-duration: 1h
+    
+  # Performance Settings
+  performance:
+    max-concurrent-requests: 100
+    request-timeout: 60s
+    connection-pool-size: 20
+    
+  # Geographic Analysis Settings
+  geographic:
+    default-radius: 5000
+    max-radius: 50000
+    coordinate-precision: 6
+    
+  # Security Settings
+  security:
+    api-key-required: false
+    rate-limiting:
+      enabled: true
+      requests-per-minute: 1000
+
+# Swagger/OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+    show-extensions: true
+    show-common-extensions: true
+  info:
+    title: Analytics Service API
+    description: Analytics and reporting service for safety alert system
+    version: 1.0.0
+    contact:
+      name: MiniMax Agent
+      email: support@safetyalert.com
+    license:
+      name: Apache 2.0
+      url: http://springdoc.org
+
+# Custom Application Properties
+app:
+  name: Analytics Service
+  version: 1.0.0
+  description: Data analytics and reporting service
+  environment: ${ENVIRONMENT:dev}
+  
+  # Service Discovery
+  service-discovery:
+    enabled: true
+    health-check-path: /actuator/health
+    
+  # Database Settings
+  database:
+    mongo:
+      collections:
+        analytics-data: analytics_data
+        alert-statistics: alert_statistics
+        trend-analysis: trend_analysis
+        dashboard-metrics: dashboard_metrics
+      indexes:
+        enabled: true
+        auto-create: true
+        
+  # Caching Configuration
+  cache:
+    type: simple
+    expiry:
+      analytics-data: 300s
+      trend-analysis: 600s
+      dashboard-metrics: 30s
+
+# Environment-specific Profiles
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/safety_alert_analytics_dev
+  logging:
+    level:
+      com.safetyalert.analytics: DEBUG
+      org.springframework.web: DEBUG
+  analytics:
+    data-aggregation:
+      timeout: 60s
+    reporting:
+      cache-reports: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/safety_alert_analytics_test
+  logging:
+    level:
+      com.safetyalert.analytics: WARN
+  analytics:
+    real-time:
+      enabled: false
+    trend-analysis:
+      min-data-points: 5
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  data:
+    mongodb:
+      uri: ${MONGODB_PROD_URI}
+      ssl-enabled: true
+      ssl-allow-invalid-hostnames: false
+  logging:
+    level:
+      com.safetyalert.analytics: INFO
+  analytics:
+    performance:
+      max-concurrent-requests: 200
+    reporting:
+      cache-reports: true
+      retention-period: 365d
+    security:
+      api-key-required: true
+      rate-limiting:
+        enabled: true
+        requests-per-minute: 500

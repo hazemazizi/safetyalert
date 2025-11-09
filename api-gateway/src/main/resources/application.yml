@@ -1,0 +1,95 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: alert-service
+          uri: lb://alert-service
+          predicates:
+            - Path=/alerts/**,/sos/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+            - name: Retry
+              args:
+                retries: 3
+                series: SERVER_ERROR,CLIENT_ERROR
+                methods: GET,POST
+                statuses: 502,503,504
+        - id: analytics-service
+          uri: lb://analytics-service
+          predicates:
+            - Path=/analytics/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 10
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/users/**,/profiles/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+        - id: discovery-service
+          uri: lb://discovery-service
+          predicates:
+            - Path=/eureka/**
+          filters:
+            - StripPrefix=1
+        - id: health-check
+          uri: lb://discovery-service
+          predicates:
+            - Path=/api/health/**
+          filters:
+            - name: RewritePath
+              args:
+                regex: /api/health/(?<segment>.*)
+                replacement: /eureka/apps/$\{segment}
+
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,route-description
+  endpoint:
+    gateway:
+      enabled: true
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway.route: DEBUG
+    org.springframework.web.reactive: DEBUG
+    com.safetyalert.gateway: DEBUG

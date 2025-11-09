@@ -1,0 +1,40 @@
+# Gateway Route Configuration Examples
+# This file shows example route configurations for the API Gateway
+
+# Alert Service Routes
+# These routes forward requests to the alert-service on port 8081
+# /alerts/** -> alert-service
+# /sos/** -> alert-service
+# Rate limit: 10 requests per second, burst capacity: 20
+
+# Analytics Service Routes
+# These routes forward requests to the analytics-service on port 8082
+# /analytics/** -> analytics-service
+# Rate limit: 5 requests per second, burst capacity: 10
+
+# User Service Routes
+# These routes forward requests to the user-service on port 8083
+# /users/** -> user-service
+# /profiles/** -> user-service
+# Rate limit: 10 requests per second, burst capacity: 20
+
+# Discovery Service Routes
+# These routes forward requests to the discovery-service on port 8761
+# /eureka/** -> discovery-service
+# Rate limit: N/A (system management)
+
+# Example Request Flows:
+# 1. POST /alerts -> alert-service:8081/alerts
+# 2. GET /analytics/stats -> analytics-service:8082/stats
+# 3. GET /users/123 -> user-service:8083/users/123
+# 4. GET /eureka/apps -> discovery-service:8761/eureka/apps
+
+# Error Handling:
+# - 502/503/504 errors: Retry 3 times
+# - Service unavailable: Return 503 with fallback response
+# - Timeout: Return 504 Gateway Timeout
+
+# Security:
+# - CORS: Enabled for all origins
+# - Headers: Correlation ID and request tracing
+# - Logging: Detailed request/response logging
